@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Profile | Animora EG</title>
+
+<link rel="icon" type="image/png" href="logo.png">
+
+<link rel="stylesheet" href="style.css">
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<style>
+
+.profile-page{
+padding-top:140px;
+padding-bottom:100px;
+}
+
+.profile-grid{
+display:grid;
+grid-template-columns:350px 1fr;
+gap:25px;
+}
+
+.card{
+background:#0d0d0d;
+border:1px solid rgba(212,175,55,.15);
+border-radius:25px;
+padding:25px;
+}
+
+.user-info h2{
+margin-bottom:15px;
+}
+
+.user-info p{
+color:#aaa;
+margin:8px 0;
+}
+
+.logout-btn{
+margin-top:20px;
+width:100%;
+background:#ff4444;
+border:none;
+padding:12px;
+border-radius:12px;
+color:white;
+cursor:pointer;
+font-weight:bold;
+}
+
+.orders-title{
+margin-bottom:20px;
+}
+
+.orders{
+display:flex;
+flex-direction:column;
+gap:15px;
+}
+
+.order-card{
+background:#111;
+border:1px solid rgba(212,175,55,.12);
+padding:20px;
+border-radius:20px;
+transition:.3s;
+}
+
+.order-card:hover{
+transform:translateY(-3px);
+border-color:rgba(212,175,55,.3);
+}
+
+.order-top{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:15px;
+}
+
+/* STATUS COLORS */
+.status{
+padding:6px 14px;
+border-radius:999px;
+font-weight:700;
+font-size:13px;
+text-transform:capitalize;
+}
+
+.status.pending{
+background:rgba(255,193,7,.15);
+color:#ffc107;
+border:1px solid rgba(255,193,7,.35);
+}
+
+.status.shipped{
+background:rgba(0,123,255,.15);
+color:#4da3ff;
+border:1px solid rgba(0,123,255,.35);
+}
+
+.status.delivered{
+background:rgba(40,167,69,.15);
+color:#42d96b;
+border:1px solid rgba(40,167,69,.35);
+}
+
+.small{
+color:#888;
+font-size:14px;
+margin:4px 0;
+}
+
+.order-products{
+margin-top:15px;
+display:flex;
+flex-direction:column;
+gap:12px;
+}
+
+.order-product{
+display:flex;
+align-items:center;
+gap:14px;
+padding:12px;
+background:#161616;
+border-radius:16px;
+border:1px solid rgba(212,175,55,.1);
+}
+
+.order-product img{
+width:65px;
+height:65px;
+object-fit:contain;
+background:#0d0d0d;
+border-radius:12px;
+padding:6px;
+}
+
+.order-product h4{
+font-size:15px;
+margin-bottom:6px;
+}
+
+.order-product p{
+font-size:13px;
+color:#aaa;
+margin:0;
+}
+
+@media(max-width:900px){
+.profile-grid{
+grid-template-columns:1fr;
+}
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="grid-bg"></div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+
+    <div class="container nav-container">
+
+        <div class="logo">
+            ANIMORA <span>EG</span>
+        </div>
+
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="shop.html">Shop</a></li>
+            <li><a href="contact.html">Contact</a></li>
+        </ul>
+
+        <div class="nav-icons">
+
+            <a href="cart.html">
+                <i class="fa-solid fa-cart-shopping"></i>
+            </a>
+
+            <a href="profile.html">
+                <i class="fa-solid fa-user"></i>
+            </a>
+
+        </div>
+
+        <!-- Hamburger -->
+        <div class="menu-btn" id="menuBtn">
+            <i class="fa-solid fa-bars"></i>
+        </div>
+
+    </div>
+
+</nav>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobileMenu">
+    <a href="index.html">Home</a>
+    <a href="shop.html">Shop</a>
+    <a href="contact.html">Contact</a>
+    <a href="profile.html">Profile</a>
+</div>
+
+<section class="container profile-page">
+
+<div class="profile-grid">
+
+<div class="card user-info">
+
+<h2>My Profile</h2>
+
+<div id="userBox">
+Loading...
+</div>
+
+<button class="logout-btn" onclick="logout()">
+Logout
+</button>
+
+</div>
+
+<div class="card">
+
+<h2 class="orders-title">My Orders</h2>
+
+<div class="orders" id="ordersList">
+</div>
+
+</div>
+
+</div>
+
+</section>
+<script type="module">
+
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
+
+const supabase = createClient(
+"https://mpsltocppjctgnwfwgwh.supabase.co",
+"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1wc2x0b2NwcGpjdGdud2Z3Z3doIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE1NDc1NTMsImV4cCI6MjA5NzEyMzU1M30.RzQUfV3KuhfPXa4NvB5jpVOmbBc6fbwbIzSlhvERhcc"
+);
+
+let currentUser = null;
+
+/* GET USER */
+async function getUser(){
+
+const { data: { session } } = await supabase.auth.getSession();
+
+if(!session){
+window.location.href = "login.html";
+return;
+}
+
+currentUser = session.user;
+
+loadProfile();
+loadOrders();
+}
+
+/* PROFILE */
+async function loadProfile(){
+
+const { data } = await supabase
+.from("profiles")
+.select("*")
+.eq("id", currentUser.id)
+.single();
+
+document.getElementById("userBox").innerHTML = `
+<p><b>Name:</b> ${data.full_name}</p>
+<p><b>Email:</b> ${data.email}</p>
+<p><b>Phone:</b> ${data.phone}</p>
+`;
+
+}
+async function loadOrders(){
+
+const { data, error } = await supabase
+.from("orders")
+.select("*")
+.eq("user_id", currentUser.id)
+.order("id",{ascending:false});
+
+const container = document.getElementById("ordersList");
+container.innerHTML = "";
+
+if(error || !data || data.length === 0){
+container.innerHTML = `<p class="small">No orders yet</p>`;
+return;
+}
+
+data.forEach(order=>{
+
+let productsHTML = "";
+
+if(order.items){
+order.items.forEach(item=>{
+
+productsHTML += `
+<div class="order-product">
+    <img src="${item.product_image || item.image}">
+    <div>
+        <h4>${item.name}</h4>
+        <p>${item.price} EGP</p>
+        <p>Qty: ${item.quantity || 1}</p>
+    </div>
+</div>
+`;
+
+});
+}
+
+container.innerHTML += `
+<div class="order-card">
+
+    <div class="order-top">
+        <span>Order #${order.id}</span>
+        <span class="status ${order.status}">
+            ${order.status}
+        </span>
+    </div>
+
+    <p class="small">Total: ${order.total} EGP</p>
+    <p class="small">${order.items?.length || 0} item(s)</p>
+    <p class="small">Phone: ${order.phone}</p>
+    <p class="small">Address: ${order.address}</p>
+
+    <div class="order-products">
+        ${productsHTML}
+    </div>
+
+</div>
+`;
+});
+
+}
+
+/* LOGOUT */
+window.logout = async function(){
+
+await supabase.auth.signOut();
+
+localStorage.removeItem("cart");
+
+window.location.href = "login.html";
+
+};
+
+getUser();
+
+</script>
+
+<script type="module" src="auth-navbar.js"></script>
+
+<script>
+const menuBtn = document.getElementById("menuBtn");
+const mobileMenu = document.getElementById("mobileMenu");
+
+if(menuBtn && mobileMenu){
+
+    menuBtn.addEventListener("click", function(){
+        mobileMenu.classList.toggle("active");
+    });
+
+    document.addEventListener("click", function(e){
+        if(
+            !mobileMenu.contains(e.target) &&
+            !menuBtn.contains(e.target)
+        ){
+            mobileMenu.classList.remove("active");
+        }
+    });
+
+}
+</script>
+
+</body>
+</html>

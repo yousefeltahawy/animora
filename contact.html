@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Contact | Animora EG</title>
+
+    <link rel="icon" type="image/png" href="logo.png">
+
+    <link rel="stylesheet" href="style.css">
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- FORM STYLE -->
+    <style>
+        /* FORM CARD */
+        .contact-form {
+            background: linear-gradient(145deg, #0a0a0a, #111);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 0 25px rgba(0, 0, 0, 0.6);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .contact-form input,
+        .contact-form textarea {
+            width: 100%;
+            padding: 14px 16px;
+            background: #0f0f0f;
+            border: 1px solid rgba(212, 175, 55, 0.25);
+            border-radius: 10px;
+            color: white;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .contact-form input:focus,
+        .contact-form textarea:focus {
+            border-color: #d4af37;
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
+        }
+
+        .contact-form textarea {
+            min-height: 140px;
+            resize: none;
+        }
+
+        .contact-form button {
+            padding: 14px;
+            background: linear-gradient(135deg, #d4af37, #b8860b);
+            border: none;
+            border-radius: 10px;
+            color: black;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .contact-form button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(212, 175, 55, 0.25);
+        }
+    </style>
+</head>
+
+<body>
+
+
+    <div class="grid-bg"></div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+
+    <div class="container nav-container">
+
+        <div class="logo">
+            ANIMORA <span>EG</span>
+        </div>
+
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="shop.html">Shop</a></li>
+            <li><a href="contact.html">Contact</a></li>
+        </ul>
+
+        <div class="nav-icons">
+
+            <a href="cart.html" class="cart-icon">
+
+    <i class="fa-solid fa-cart-shopping"></i>
+
+    <span id="cartCount" class="cart-count"></span>
+
+</a>
+
+            <a href="profile.html">
+                <i class="fa-solid fa-user"></i>
+            </a>
+
+        </div>
+
+        <!-- Hamburger -->
+        <div class="menu-btn" id="menuBtn">
+            <i class="fa-solid fa-bars"></i>
+        </div>
+
+    </div>
+
+</nav>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobileMenu">
+    <a href="index.html">Home</a>
+    <a href="shop.html">Shop</a>
+    <a href="contact.html">Contact</a>
+    <a href="profile.html">Profile</a>
+</div>
+
+    <!-- HERO -->
+    <section class="container"
+        style="padding-top:170px; padding-bottom:70px; text-align:center;">
+
+        <h1 style="font-size:4rem; margin-bottom:15px;">
+            Contact Us
+        </h1>
+
+        <p style="color:#999; max-width:700px; margin:auto; line-height:1.8;">
+            Have a question or custom order?
+            Send us a message or contact us on whatsapp and we’ll get back to you.
+        </p>
+
+    </section>
+
+    <!-- CONTACT SECTION -->
+    <section class="container" style="padding-bottom:120px;">
+
+        <div style="display:grid; grid-template-columns:1fr 1.2fr; gap:30px;">
+
+            <!-- INFO -->
+            <div class="card" style="padding:40px;">
+
+                <h2 style="margin-bottom:30px;">
+                    Get In Touch
+                </h2>
+
+                <div style="display:flex; flex-direction:column; gap:25px;">
+
+                    <div>
+                        <h3 style="color:#d4af37; margin-bottom:8px;">WhatsApp</h3>
+                        <p style="color:#999;">+20 12 79311119</p>
+                    </div>
+
+                    <div>
+                        <h3 style="color:#d4af37; margin-bottom:8px;">TikTok</h3>
+                        <p style="color:#999;">Animora EG</p>
+                    </div>
+
+                    <div>
+                        <h3 style="color:#d4af37; margin-bottom:8px;">Instagram</h3>
+                        <p style="color:#999;">@animora.eg</p>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- FORM -->
+            <form class="contact-form"
+                action="https://formsubmit.co/yousefeltahawyashraf@gmail.com"
+                method="POST">
+
+                <input type="text" name="name" placeholder="your name" required>
+
+                <input type="email" name="email" placeholder="email" required>
+
+                <input type="tel" name="phone" placeholder="phone number"
+                    pattern="[0-9]{11}" required>
+
+                <textarea name="message" placeholder="your message" required></textarea>
+
+                <button type="submit">
+                    send message
+                </button>
+
+            </form>
+
+        </div>
+
+    </section>
+
+    <script type="module" src="auth-navbar.js"></script>
+
+
+</script>
+
+<script>
+const menuBtn = document.getElementById("menuBtn");
+const mobileMenu = document.getElementById("mobileMenu");
+
+if(menuBtn && mobileMenu){
+
+    menuBtn.addEventListener("click", function(){
+        mobileMenu.classList.toggle("active");
+    });
+
+    document.addEventListener("click", function(e){
+        if(
+            !mobileMenu.contains(e.target) &&
+            !menuBtn.contains(e.target)
+        ){
+            mobileMenu.classList.remove("active");
+        }
+    });
+
+}
+</script>
+
+<script>
+/* ================= CART COUNTER ================= */
+
+function updateCartCounter(){
+
+    const cart =
+        JSON.parse(localStorage.getItem("cart")) || [];
+
+    const count = cart.reduce(
+        (total,item) =>
+            total + Number(item.quantity || 0),
+        0
+    );
+
+    const counter =
+        document.getElementById("cartCount");
+
+    if(!counter) return;
+
+    if(count > 0){
+
+        counter.textContent =
+            count > 99 ? "99+" : count;
+
+        counter.style.display = "flex";
+
+    }else{
+
+        counter.textContent = "";
+
+        counter.style.display = "none";
+
+    }
+
+}
+
+updateCartCounter();
+</script>
+
+</body>
+
+</html>

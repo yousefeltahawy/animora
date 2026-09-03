@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Login | Animora EG</title>
+
+<link rel="icon" type="image/png" href="logo.png">
+
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="login.css">
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+</head>
+
+<body>
+
+<div class="grid-bg"></div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+
+    <div class="container nav-container">
+
+        <div class="logo">
+            ANIMORA <span>EG</span>
+        </div>
+
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="shop.html">Shop</a></li>
+            <li><a href="contact.html">Contact</a></li>
+        </ul>
+
+        <div class="nav-icons">
+
+            <a href="cart.html">
+                <i class="fa-solid fa-cart-shopping"></i>
+            </a>
+
+            <a href="profile.html">
+                <i class="fa-solid fa-user"></i>
+            </a>
+
+        </div>
+
+        <!-- Hamburger -->
+        <div class="menu-btn" id="menuBtn">
+            <i class="fa-solid fa-bars"></i>
+        </div>
+
+    </div>
+
+</nav>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobileMenu">
+    <a href="index.html">Home</a>
+    <a href="shop.html">Shop</a>
+    <a href="contact.html">Contact</a>
+    <a href="profile.html">Profile</a>
+</div>
+
+<!-- LOGIN -->
+<section class="container login-page">
+
+<div class="login-card">
+
+<!-- LEFT -->
+<div class="login-left">
+
+<h5>WELCOME BACK</h5>
+
+<h1>
+Sign In To
+<span>Animora EG</span>
+</h1>
+
+<p>
+Login to track your orders,
+manage your profile and
+continue shopping.
+</p>
+
+</div>
+
+<!-- RIGHT -->
+<div class="login-right">
+
+<h2>Login</h2>
+
+<form id="loginForm">
+
+<div class="input-box">
+<i class="fa-regular fa-envelope"></i>
+<input id="email" type="email" placeholder="Email Address" required>
+</div>
+
+<div class="input-box">
+<i class="fa-solid fa-lock"></i>
+<input id="password" type="password" placeholder="Password" required>
+</div>
+
+<div class="login-options">
+<label>
+<input type="checkbox">
+Remember Me
+</label>
+
+<a href="#">Forgot Password?</a>
+</div>
+
+<button class="btn login-btn" type="submit">
+Login
+</button>
+
+</form>
+
+<p class="register-link">
+Don't have an account?
+<a href="register.html">Create Account</a>
+</p>
+
+</div>
+
+</div>
+
+</section>
+
+<script type="module">
+
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
+
+
+/* ================= SUPABASE ================= */
+
+const supabase = createClient(
+
+    "https://mpsltocppjctgnwfwgwh.supabase.co",
+
+    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1wc2x0b2NwcGpjdGdud2Z3Z3doIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE1NDc1NTMsImV4cCI6MjA5NzEyMzU1M30.RzQUfV3KuhfPXa4NvB5jpVOmbBc6fbwbIzSlhvERhcc"
+
+);
+
+
+/* ================= ELEMENTS ================= */
+
+const loginForm =
+    document.getElementById("loginForm");
+
+const loginButton =
+    document.querySelector(".login-btn");
+
+
+/* ================= NOTIFICATION ================= */
+
+function showNotification(
+    title,
+    message,
+    type = "success"
+){
+
+    const old =
+        document.querySelector(".login-notification");
+
+    if(old)
+        old.remove();
+
+
+    const notification =
+        document.createElement("div");
+
+    notification.className =
+        "login-notification";
+
+
+    if(type === "error"){
+        notification.classList.add("error");
+    }
+
+
+    const icon =
+        type === "error"
+            ? "fa-circle-exclamation"
+            : "fa-circle-check";
+
+
+    notification.innerHTML = `
+
+        <i class="fa-solid ${icon}"></i>
+
+        <div>
+
+            <strong>
+                ${title}
+            </strong>
+
+            <span>
+                ${message}
+            </span>
+
+        </div>
+
+    `;
+
+
+    document.body.appendChild(
+        notification
+    );
+
+
+    setTimeout(() => {
+
+        notification.classList.add(
+            "show"
+        );
+
+    }, 10);
+
+
+    setTimeout(() => {
+
+        notification.classList.remove(
+            "show"
+        );
+
+
+        setTimeout(() => {
+
+            notification.remove();
+
+        }, 450);
+
+    }, 3500);
+
+}
+
+
+/* ================= LOGIN ================= */
+
+loginForm.addEventListener(
+    "submit",
+    login
+);
+
+
+async function login(e){
+
+    e.preventDefault();
+
+
+    /* ================= GET VALUES ================= */
+
+    const email =
+        document
+            .getElementById("email")
+            .value
+            .trim();
+
+
+    const password =
+        document
+            .getElementById("password")
+            .value;
+
+
+    /* ================= VALIDATION ================= */
+
+    if(!email){
+
+        showNotification(
+            "Missing Email",
+            "Please enter your email address.",
+            "error"
+        );
+
+        return;
+    }
+
+
+    if(!password){
+
+        showNotification(
+            "Missing Password",
+            "Please enter your password.",
+            "error"
+        );
+
+        return;
+    }
+
+
+    /* ================= LOADING ================= */
+
+    if(loginButton){
+
+        loginButton.disabled = true;
+
+        loginButton.style.opacity =
+            "0.6";
+
+        loginButton.innerHTML = `
+
+            <i class="fa-solid fa-spinner fa-spin"></i>
+
+            Logging In...
+
+        `;
+
+    }
+
+
+    /* ================= SIGN IN ================= */
+
+    const {
+        data,
+        error
+    } =
+        await supabase.auth.signInWithPassword({
+
+            email: email,
+
+            password: password
+
+        });
+
+
+    /* ================= ERROR ================= */
+
+    if(error){
+
+        console.error(
+            "Login Error:",
+            error
+        );
+
+
+        if(loginButton){
+
+            loginButton.disabled =
+                false;
+
+            loginButton.style.opacity =
+                "1";
+
+            loginButton.innerHTML =
+                "Login";
+
+        }
+
+
+        let message =
+            "Unable to login. Please try again.";
+
+
+        const errorMessage =
+            error.message.toLowerCase();
+
+
+        if(
+            errorMessage.includes(
+                "invalid login credentials"
+            )
+        ){
+
+            message =
+                "Incorrect email or password.";
+
+        }
+
+
+        else if(
+            errorMessage.includes(
+                "email not confirmed"
+            )
+        ){
+
+            message =
+                "Please confirm your email before logging in.";
+
+        }
+
+
+        else if(
+            errorMessage.includes(
+                "too many requests"
+            )
+        ){
+
+            message =
+                "Too many login attempts. Please try again later.";
+
+        }
+
+
+        showNotification(
+            "Login Failed",
+            message,
+            "error"
+        );
+
+
+        return;
+
+    }
+
+
+    /* ================= CONFIRM SESSION ================= */
+
+    const {
+        data: sessionData
+    } =
+        await supabase.auth.getSession();
+
+
+    if(!sessionData.session){
+
+        if(loginButton){
+
+            loginButton.disabled =
+                false;
+
+            loginButton.style.opacity =
+                "1";
+
+            loginButton.innerHTML =
+                "Login";
+
+        }
+
+
+        showNotification(
+            "Login Failed",
+            "Could not create a login session.",
+            "error"
+        );
+
+
+        return;
+
+    }
+
+
+    /* ================= SUCCESS ================= */
+
+    if(loginButton){
+
+        loginButton.innerHTML = `
+
+            <i class="fa-solid fa-circle-check"></i>
+
+            Login Successful
+
+        `;
+
+    }
+
+
+    showNotification(
+        "Welcome Back!",
+        "You have logged in successfully."
+    );
+
+
+    /* ================= REDIRECT ================= */
+
+    setTimeout(() => {
+
+        window.location.href =
+            "profile.html";
+
+    }, 1800);
+
+}
+
+</script>
+
+</body>
+</html>

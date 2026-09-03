@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Animora Shop</title>
+
+<link rel="icon" type="image/png" href="logo.png">
+
+<link rel="stylesheet" href="style.css">
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+</head>
+
+<body>
+
+
+<div class="grid-bg"></div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+
+    <div class="container nav-container">
+
+        <div class="logo">
+            ANIMORA <span>EG</span>
+        </div>
+
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="shop.html">Shop</a></li>
+            <li><a href="contact.html">Contact</a></li>
+        </ul>
+
+        <div class="nav-icons">
+
+           <a href="cart.html" class="cart-icon">
+
+              <i class="fa-solid fa-cart-shopping"></i>
+
+              <span id="cartCount" class="cart-count"></span>
+
+           </a>
+                
+            
+
+            <a href="profile.html">
+                <i class="fa-solid fa-user"></i>
+            </a>
+
+        </div>
+
+        <!-- Hamburger -->
+        <div class="menu-btn" id="menuBtn">
+            <i class="fa-solid fa-bars"></i>
+        </div>
+
+    </div>
+
+</nav>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobileMenu">
+    <a href="index.html">Home</a>
+    <a href="shop.html">Shop</a>
+    <a href="contact.html">Contact</a>
+    <a href="profile.html">Profile</a>
+</div>
+<!-- HERO -->
+
+<section class="container" style="padding-top:170px;text-align:center;">
+
+<h1 style="font-size:4rem;margin-bottom:15px;">
+Premium Collection
+</h1>
+
+<p style="color:#999;max-width:700px;margin:auto;line-height:1.8;">
+Explore premium 3D printed products, anime figures, custom models and collectibles.
+</p>
+
+</section>
+
+<!-- PRODUCTS -->
+
+<section class="container" style="padding:80px 0 120px;">
+
+<div class="products-grid" id="products-grid">
+
+</div>
+
+</section>
+
+<!-- FOOTER -->
+
+<footer class="footer">
+
+<div class="container footer-container">
+
+<div>
+
+<h2>ANIMORA EG</h2>
+
+<p>Premium 3D Printing Store</p>
+
+</div>
+
+<div class="footer-links">
+
+<a href="https://www.tiktok.com/@animoraeg?is_from_webapp=1&sender_device=pc"><i class="fab fa-tiktok"></i></a>
+
+<a href="https://www.instagram.com/animoraeg?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw=="><i class="fab fa-instagram"></i></a>
+
+<a href="https://wa.me/210 07787661"><i class="fab fa-whatsapp"></i></a>
+
+</div>
+
+</div>
+
+</footer>
+
+<script type="module">
+
+import { createClient }
+from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
+
+const supabase = createClient(
+    "https://mpsltocppjctgnwfwgwh.supabase.co",
+    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1wc2x0b2NwcGpjdGdud2Z3Z3doIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE1NDc1NTMsImV4cCI6MjA5NzEyMzU1M30.RzQUfV3KuhfPXa4NvB5jpVOmbBc6fbwbIzSlhvERhcc"
+);
+
+let productsData = [];
+let sliderState = {};
+
+
+/* ================= LOAD PRODUCTS ================= */
+
+async function loadProducts(){
+
+    const { data, error } = await supabase
+        .from("products")
+        .select("*")
+        .order("id", { ascending:false });
+
+    if(error){
+
+        console.error("Products Error:", error);
+
+        return;
+    }
+
+    productsData = data || [];
+
+    renderProducts(productsData);
+}
+
+loadProducts();
+
+
+/* ================= RATING ================= */
+
+function generateRating(){
+
+    const rating = (Math.random() * 1 + 4).toFixed(1);
+
+    let stars = "";
+
+    const full = Math.floor(rating);
+
+    for(let i = 1; i <= 5; i++){
+
+        stars += i <= full ? "★" : "☆";
+    }
+
+    return `
+        <div style="
+            color:#d4af37;
+            font-size:14px;
+            margin:8px 0;
+        ">
+            ${stars}
+
+            <span style="
+                color:#888;
+                margin-left:6px;
+            ">
+                (${rating})
+            </span>
+        </div>
+    `;
+}
+
+
+/* ================= RENDER PRODUCTS ================= */
+
+function renderProducts(products){
+
+    const grid =
+        document.getElementById("products-grid");
+
+    grid.innerHTML = "";
+
+    products.forEach(product => {
+
+        const media = [];
+
+        if(product.product_image){
+
+            media.push({
+                type:"image",
+                url:product.product_image
+            });
+        }
+
+        if(product.product_image2){
+
+            media.push({
+                type:"image",
+                url:product.product_image2
+            });
+        }
+
+        if(product.product_video){
+
+            media.push({
+                type:"video",
+                url:product.product_video
+            });
+        }
+
+
+        grid.innerHTML += `
+
+        <div
+            class="card product-card"
+            data-id="${product.id}"
+        >
+
+            <div
+                class="product-slider"
+                data-id="${product.id}"
+            >
+
+                <div class="slides">
+
+                    ${media.map(item => `
+
+                        <div class="slide">
+
+                            ${
+                                item.type === "image"
+
+                                ?
+
+                                `
+                                <img
+                                    src="${item.url}"
+                                    alt="${product.name}"
+                                >
+                                `
+
+                                :
+
+                                `
+                                <video
+                                    src="${item.url}"
+                                    muted
+                                    loop
+                                    playsinline
+                                    preload="metadata"
+                                ></video>
+                                `
+                            }
+
+                        </div>
+
+                    `).join("")}
+
+                </div>
+
+
+                <button
+                    class="slider-btn prev"
+                    onclick="changeSlide(${product.id}, -1)"
+                >
+                    ❮
+                </button>
+
+
+                <button
+                    class="slider-btn next"
+                    onclick="changeSlide(${product.id}, 1)"
+                >
+                    ❯
+                </button>
+
+            </div>
+
+
+            <div class="product-content">
+
+                <h3>
+                    ${product.name}
+                </h3>
+
+                ${generateRating()}
+
+                <p style="color:#999;">
+                    Premium Quality
+                </p>
+
+                <h2>
+                    ${product.price} EGP
+                </h2>
+
+
+                <button
+                    class="btn add-to-cart"
+                    data-id="${product.id}"
+                >
+                    Add To Cart
+                </button>
+
+            </div>
+
+        </div>
+
+        `;
+    });
+
+
+    initSliders();
+
+    enableProductLinks();
+
+    autoSlide();
+}
+
+
+/* ================= SLIDER ================= */
+
+function initSliders(){
+
+    document.querySelectorAll(".slides").forEach(slides => {
+
+        slides.style.display = "flex";
+
+        slides.style.transition =
+            ".6s ease";
+
+    });
+}
+
+
+window.changeSlide = function(id, dir){
+
+    const slider =
+        document.querySelector(
+            `.product-slider[data-id="${id}"]`
+        );
+
+    if(!slider) return;
+
+    const slides =
+        slider.querySelector(".slides");
+
+    const total =
+        slides.children.length;
+
+    if(total <= 1) return;
+
+    if(sliderState[id] === undefined){
+
+        sliderState[id] = 0;
+    }
+
+    sliderState[id] += dir;
+
+
+    if(sliderState[id] < 0){
+
+        sliderState[id] = total - 1;
+    }
+
+
+    if(sliderState[id] >= total){
+
+        sliderState[id] = 0;
+    }
+
+
+    slides.style.transform =
+        `translateX(-${sliderState[id] * 100}%)`;
+};
+
+
+/* ================= AUTO SLIDER ================= */
+
+function autoSlide(){
+
+    document.querySelectorAll(".product-slider")
+    .forEach(slider => {
+
+        const id =
+            slider.dataset.id;
+
+        if(slider.dataset.started)
+            return;
+
+        slider.dataset.started = "true";
+
+        const slides =
+            slider.querySelector(".slides");
+
+        const total =
+            slides.children.length;
+
+        if(total <= 1)
+            return;
+
+        sliderState[id] = 0;
+
+
+        setInterval(() => {
+
+            sliderState[id]++;
+
+            if(sliderState[id] >= total){
+
+                sliderState[id] = 0;
+            }
+
+
+            slides.style.transform =
+                `translateX(-${sliderState[id] * 100}%)`;
+
+
+            slides.querySelectorAll("video")
+            .forEach(video => {
+
+                video.pause();
+
+                video.currentTime = 0;
+            });
+
+
+            const current =
+                slides.children[
+                    sliderState[id]
+                ]?.querySelector("video");
+
+
+            if(current){
+
+                current.play()
+                    .catch(() => {});
+            }
+
+        }, 3000);
+
+    });
+}
+
+
+/* ================= OPEN PRODUCT ================= */
+
+function enableProductLinks(){
+
+    document.querySelectorAll(".product-card")
+    .forEach(card => {
+
+        card.addEventListener("click", e => {
+
+            if(
+                e.target.closest(".add-to-cart") ||
+                e.target.closest(".slider-btn")
+            ){
+
+                return;
+            }
+
+
+            const id =
+                card.dataset.id;
+
+
+            window.location.href =
+                `product.html?id=${id}`;
+
+        });
+
+    });
+}
+
+
+/* ================= ADD TO CART ================= */
+
+document.addEventListener("click", e => {
+
+    const button =
+        e.target.closest(".add-to-cart");
+
+    if(!button)
+        return;
+
+
+    const id =
+        button.dataset.id;
+
+
+    const product =
+        productsData.find(
+            p => p.id == id
+        );
+
+
+    if(!product)
+        return;
+
+
+    let cart =
+        JSON.parse(
+            localStorage.getItem("cart")
+        ) || [];
+
+
+    const existing =
+        cart.find(
+            item => item.id == product.id
+        );
+
+
+    if(existing){
+
+        existing.quantity =
+            Number(existing.quantity || 0) + 1;
+
+    }else{
+
+        cart.push({
+
+            id: product.id,
+
+            name: product.name,
+
+            price: product.price,
+
+            image: product.product_image,
+
+            quantity: 1,
+
+            color: "Black"
+        });
+
+    }
+
+
+    localStorage.setItem(
+        "cart",
+        JSON.stringify(cart)
+    );
+
+
+    updateCartCounter();
+
+    showCartNotification(
+        "Added To Cart"
+    );
+
+});
+
+
+/* ================= CART COUNTER ================= */
+
+function updateCartCounter(){
+
+    const cart =
+        JSON.parse(
+            localStorage.getItem("cart")
+        ) || [];
+
+
+    const count =
+        cart.reduce(
+            (total, item) =>
+                total +
+                Number(item.quantity || 0),
+            0
+        );
+
+
+    const counter =
+        document.getElementById("cartCount");
+
+
+    if(!counter)
+        return;
+
+
+    if(count > 0){
+
+        counter.textContent =
+            count > 99 ? "99+" : count;
+
+        counter.style.display =
+            "flex";
+
+    }else{
+
+        counter.textContent = "";
+
+        counter.style.display =
+            "none";
+    }
+
+}
+
+
+/* ================= CART NOTIFICATION ================= */
+
+function showCartNotification(message){
+
+    const old =
+        document.querySelector(
+            ".cart-notification"
+        );
+
+
+    if(old)
+        old.remove();
+
+
+    const notification =
+        document.createElement("div");
+
+
+    notification.className =
+        "cart-notification";
+
+
+    notification.innerHTML = `
+
+        <i class="fa-solid fa-circle-check"></i>
+
+        <span>
+            ${message}
+        </span>
+
+    `;
+
+
+    document.body.appendChild(
+        notification
+    );
+
+
+    setTimeout(() => {
+
+        notification.classList.add("show");
+
+    }, 10);
+
+
+    setTimeout(() => {
+
+        notification.classList.remove(
+            "show"
+        );
+
+
+        setTimeout(() => {
+
+            notification.remove();
+
+        }, 400);
+
+    }, 2500);
+
+}
+
+
+updateCartCounter();
+
+</script>
+
+<script type="module" src="auth-navbar.js"></script>
+
+<script>
+const menuBtn = document.getElementById("menuBtn");
+const mobileMenu = document.getElementById("mobileMenu");
+
+if(menuBtn && mobileMenu){
+
+    menuBtn.addEventListener("click", function(){
+        mobileMenu.classList.toggle("active");
+    });
+
+    document.addEventListener("click", function(e){
+        if(
+            !mobileMenu.contains(e.target) &&
+            !menuBtn.contains(e.target)
+        ){
+            mobileMenu.classList.remove("active");
+        }
+    });
+
+}
+
+/* ================= CART COUNTER ================= */
+
+function updateCartCounter(){
+
+    const cart =
+        JSON.parse(localStorage.getItem("cart")) || [];
+
+    const count = cart.reduce(
+        (total,item) =>
+            total + Number(item.quantity || 0),
+        0
+    );
+
+    const counter =
+        document.getElementById("cartCount");
+
+    if(!counter) return;
+
+    if(count > 0){
+
+        counter.textContent =
+            count > 99 ? "99+" : count;
+
+        counter.style.display = "flex";
+
+    }else{
+
+        counter.textContent = "";
+
+        counter.style.display = "none";
+
+    }
+
+}
+
+function showCartNotification(message){
+
+    const old =
+        document.querySelector(".cart-notification");
+
+    if(old) old.remove();
+
+    const notification =
+        document.createElement("div");
+
+    notification.className =
+        "cart-notification";
+
+    notification.innerHTML = `
+        <i class="fa-solid fa-circle-check"></i>
+        <span>${message}</span>
+    `;
+
+    document.body.appendChild(notification);
+
+    setTimeout(()=>{
+        notification.classList.add("show");
+    },10);
+
+    setTimeout(()=>{
+
+        notification.classList.remove("show");
+
+        setTimeout(()=>{
+            notification.remove();
+        },400);
+
+    },2500);
+
+}
+
+updateCartCounter();
+
+</script>
+
+
+</body>
+</html>
